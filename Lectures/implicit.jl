@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.1.0
 
 using Markdown
 using InteractiveUtils
@@ -198,6 +198,61 @@ F = lu(A)
 md"""As ``L`` and ``U`` are triangular, solving the linear systems ``LUx = b`` can now be done by solving two simple linear systems (and permutation in case of pivoting)
 1. ``Lc = b``
 2. ``Ux = c``
+"""
+
+# ╔═╡ a04eac07-1aea-435a-b414-0bc42c5dfeb4
+md"""
+## Second-order AD for matrix-free Newton steps
+
+A **Hessian–vector product** ``Hv=\nabla^2 f(x)v`` is the JVP of ``\nabla f``.
+With AD it often costs about as much as a gradient evaluation. An iterative
+solver can therefore work on ``Hp=-g``, where ``g=\nabla f(x)``, without forming
+``H``. [Pearlmutter](https://mural.maynoothuniversity.ie/id/eprint/5501/1/BP_fast%20exact.pdf)
+
+* **How many iterations?** A few Krylov iterations can give an inexact Newton
+  step. Near a nondegenerate minimizer, inexact Newton can converge rapidly
+  when the Newton residual is sufficiently small.
+  [Inexact Newton methods](https://doi.org/10.1137/0719025)
+* **When to switch?** Try a gradient or L-BFGS warm start, then test whether
+  spending a few HVPs per step improves time to the target accuracy.
+* **L-BFGS** uses recent steps ``s`` and gradient differences ``y`` to approximate
+  the inverse Hessian. Starting with a positive-definite estimate, each update
+  with ``s^\top y>0`` preserves positive definiteness and gives a descent
+  direction for ``g\ne 0``. A Wolfe line search along a descent direction
+  guarantees ``s^\top y>0``.
+  [Liu and Nocedal](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited-memory.pdf)
+* **GMRES** minimizes ``\|Hp+g\|_2`` over a Krylov subspace when started at zero.
+  For indefinite ``H``, even an exact Newton step can point uphill.
+  [Saad and Schultz](https://doi.org/10.1137/0907058)
+* **Trust-region Newton** minimizes ``g^\top p+\tfrac12 p^\top Hp`` subject to
+  ``\|p\|_2\le\Delta``. Along a negative-curvature direction, the unconstrained
+  quadratic tends to ``-\infty``. Two matrix-free solvers use HVPs.
+
+  * **Steihaug–Toint truncated CG** takes a step to the boundary and stops
+    when it detects nonpositive curvature or the next CG step would leave
+    the ball. [Steihaug (1983)](https://doi.org/10.1137/0720042)
+  * **GLTR** uses Lanczos to minimize the model within the trust-region ball
+    in a growing Krylov subspace. It can keep improving the step after
+    reaching the boundary. [Gould et al. (1999)](https://doi.org/10.1137/S1052623497322735)
+"""
+
+# ╔═╡ 52d90a6c-9a9e-4aeb-8305-e843330f2a74
+md"""
+## One HVP to choose a gradient step size
+
+Keep the direction ``-g`` and write ``\phi(\alpha)=f(x-\alpha g)`` for ``g\ne 0``.
+The slope at zero is ``\phi'(0)=-\|g\|^2`` and one HVP gives the curvature
+``\phi''(0)=g^\top(Hg)``. The local quadratic model gives
+```math
+\phi(\alpha)\approx f(x)-\alpha\|g\|^2+\tfrac12\alpha^2 g^\top Hg,
+\qquad
+\alpha_\star=\frac{\|g\|^2}{g^\top Hg}\quad\text{if }g^\top Hg>0.
+```
+
+With trust-region radius ``\Delta``, cap ``\alpha_\star`` at ``\Delta/\|g\|``.
+When ``g^\top Hg\le 0``, take the boundary step ``\alpha=\Delta/\|g\|``.
+This is the **Cauchy step**, the first step of Steihaug–Toint truncated CG.
+[Boumal, Absil and Cartis, Section 3 on the Cauchy step](https://arxiv.org/pdf/1605.08101#page=13)
 """
 
 # ╔═╡ b19451b4-2a9e-4c25-888e-d72a13eb7589
@@ -626,7 +681,7 @@ RowEchelon = "~0.2.1"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.0"
+julia_version = "1.13.4"
 manifest_format = "2.1"
 project_hash = "c18f35c2b8f8f864aed11dbfb96614f56e09388c"
 
@@ -941,12 +996,12 @@ version = "1.0.0"
 [[deps.LibCURL_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "LibSSH2_jll", "Libdl", "OpenSSL_jll", "Zlib_jll", "Zstd_jll", "nghttp2_jll"]
 uuid = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
-version = "8.18.0+1"
+version = "8.22.0+0"
 
 [[deps.LibSSH2_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl", "OpenSSL_jll", "Zlib_jll"]
 uuid = "29816b5a-b9ab-546f-933c-edad1886dfa8"
-version = "1.11.103+0"
+version = "1.11.104+0"
 
 [[deps.Libdl]]
 uuid = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
@@ -1051,7 +1106,7 @@ version = "0.5.57"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.8.13"
+version = "2026.11.5"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
@@ -1067,7 +1122,7 @@ version = "1.3.0"
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -1077,7 +1132,7 @@ version = "0.8.7+0"
 [[deps.OpenSSL_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "458c3c95-2e84-50aa-8efc-19380b2a3a95"
-version = "3.5.6+0"
+version = "3.5.8+0"
 
 [[deps.OpenSpecFun_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl"]
@@ -1253,7 +1308,7 @@ version = "1.11.0"
 [[deps.Zlib_jll]]
 deps = ["Libdl"]
 uuid = "83775a58-1f1d-513f-b197-d71354ab007a"
-version = "1.3.1+2"
+version = "1.3.2+0"
 
 [[deps.Zstd_jll]]
 deps = ["CompilerSupportLibraries_jll", "Libdl"]
@@ -1268,7 +1323,7 @@ version = "5.15.0+0"
 [[deps.nghttp2_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "8e850ede-7688-5339-a07c-302acd2aaf8d"
-version = "1.67.1+0"
+version = "1.70.0+0"
 
 [registries.General]
 url = "https://github.com/JuliaRegistries/General.git"
@@ -1310,6 +1365,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─17f3594f-b568-416f-9a19-38bfd4d99dd0
 # ╟─6f8714a1-1372-42f4-9b51-da93ef2ed4c9
 # ╟─528326dd-1344-4baa-9edd-5b09f63669dd
+# ╟─a04eac07-1aea-435a-b414-0bc42c5dfeb4
+# ╟─52d90a6c-9a9e-4aeb-8305-e843330f2a74
 # ╟─b19451b4-2a9e-4c25-888e-d72a13eb7589
 # ╟─f369cf71-6eea-4aaa-b75d-79c2629ce88e
 # ╟─30afb6e9-1ce0-4004-807b-dca57b789573
