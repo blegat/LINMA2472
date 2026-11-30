@@ -246,10 +246,10 @@ The Lagrangian function is
 \mathcal{L}(x, y) = c^\top x - y^\top (Ax - b) = y^\top b - (A^\top y - c)^\top x
 ```
 
-The KKT condition give
+The KKT equalities are
 ```math
 \begin{align}
-\frac{\partial \mathcal{L}}{\partial y} & = Ax - b = 0 & \Leftrightarrow \qquad Ax & = b\\
+\frac{\partial \mathcal{L}}{\partial y} & = b - Ax = 0 & \Leftrightarrow \qquad Ax & = b\\
 (A^\top y - c) & \perp x \ge 0 & \Leftrightarrow \qquad \text{Diag}(x)(A^\top y - c) & = 0
 \end{align}
 ```
@@ -259,21 +259,118 @@ The KKT condition give
 md"""
 ## IFT for linear programs
 
-The system of equation to consider for the IFT is therefore
+Use the KKT equalities to define the residual
 ```math
 F((x, y), (A, b, c)) = (Ax - b, \text{Diag}(x)(A^\top y - c))
 ```
 We have
 ```math
 \begin{align}
-D_1 F & = \begin{bmatrix}
+K = D_1 F & = \begin{bmatrix}
 	A & 0\\
 	\text{Diag}(A^\top y - c) & \text{Diag}(x) A^\top
 \end{bmatrix}
 \end{align}
 ```
 
-See [OptNet: Differentiable optimization as a layer in neural networks](https://dl.acm.org/doi/abs/10.5555/3305381.3305396) for a generalization to quadratic objective.
+Assume ``K`` is invertible and the solution is strictly complementary. For each
+``i``, either ``x_i > 0`` or ``c_i - (A^\top y)_i > 0``. These strict
+inequalities persist locally, and complementarity keeps the other entries zero.
+
+See [OptNet: Differentiable optimization as a layer in neural networks](https://proceedings.mlr.press/v70/amos17a.html) for a generalization to quadratic objectives.
+"""
+
+# ╔═╡ fd54bb9d-50bd-4141-957e-d89dfae1ae80
+md"""
+## Forward rule for the LP (JVP)
+
+Given perturbations ``(\dot A,\dot b,\dot c)``, differentiate the two KKT equations.
+```math
+\begin{aligned}
+A\dot x + \dot A x &= \dot b,\\
+\text{Diag}(A^\top y-c)\dot x
+  + \text{Diag}(x)(A^\top \dot y+\dot A^\top y-\dot c) &= 0.
+\end{aligned}
+```
+Write ``t_{k-1}=(\dot A,\dot b,\dot c)``, ``t_k=(\dot x,\dot y)``, and
+``D=\text{Diag}(x)``. Collecting the unknowns on the left gives
+```math
+K t_k = B t_{k-1},\qquad
+B(\dot A,\dot b,\dot c)=
+\begin{bmatrix}\dot b-\dot A x\\ D(\dot c-\dot A^\top y)\end{bmatrix}.
+```
+The forward pass first applies ``B`` to the input tangent, then solves with ``K``
+to obtain ``t_k=K^{-1}B t_{k-1}``.
+"""
+
+# ╔═╡ 457eeae4-fcee-47e1-88e8-3fc026a8703b
+md"""
+## Reverse rule for the LP (VJP) — adjoint of the solve
+
+The adjoint reverses the order of the forward maps.
+```math
+\begin{aligned}
+\text{Forward:}\qquad &t_{k-1}\xrightarrow{B} B t_{k-1}
+  \xrightarrow{K^{-1}} t_k,\\
+\text{Reverse:}\qquad &r_k\xrightarrow{(K^{-1})^*}(u,v)
+  \xrightarrow{B^*} r_{k-1}.
+\end{aligned}
+```
+Starting from ``r_k=(\bar x,\bar y)``, the first reverse step applies
+``(K^{-1})^*=(K^\top)^{-1}``. This is the solve
+```math
+K^\top \begin{bmatrix}u\\v\end{bmatrix}
+= \begin{bmatrix}\bar x\\\bar y\end{bmatrix}.
+```
+"""
+
+# ╔═╡ 5ff19f4a-c65a-4e28-b1c1-60d8d10039c4
+md"""
+## Reverse rule for the LP (VJP) — adjoint of the right-hand side
+
+To apply ``B^*``, write the forward operations inside ``B`` with ``x,y,D`` fixed.
+```math
+p=\dot A x,\qquad M=\dot A^\top,\qquad q=My,\qquad
+B t_{k-1}=(\dot b-p,\ D(\dot c-q)).
+```
+
+1. Send ``u`` through the first subtraction to get ``\bar b=u`` and ``\bar p=-u``.
+2. Send ``v`` through multiplication by ``D`` to get ``w=D^\top v=Dv``.
+   The second subtraction gives ``\bar c=w`` and ``\bar q=-w``.
+3. With the Frobenius inner product, the adjoint of ``T\mapsto Tz`` is
+   ``r\mapsto rz^\top``, and transposition is its own adjoint. The two branches
+   give the following contributions to the adjoint of ``\dot A``.
+
+```math
+\begin{aligned}
+p=\dot A x &: \quad \bar p x^\top=-u x^\top, \\
+q=My,\ M=\dot A^\top &: \quad \bar M=\bar q y^\top,\qquad \bar M^\top=-y w^\top.
+\end{aligned}
+```
+Add the two contributions at the shared input ``\dot A``.
+```math
+r_{k-1}=B^*(u,v)=(\bar A,\bar b,\bar c)=(-u x^\top-y w^\top,\ u,\ w).
+```
+"""
+
+# ╔═╡ 84c60a55-0ead-4625-a08f-3091a07f04bb
+md"""
+## Example with two variables
+
+```math
+\min_{x\ge 0} x_2 \qquad \text{subject to } a x_1+x_2=b,\quad a,b>0.
+```
+The solution is ``x=(b/a,0)`` and ``y=0``. With only ``a`` and ``b`` varying,
+the forward equations give ``\dot x_2=0`` and
+```math
+a\dot x_1=\dot b-x_1\dot a.
+```
+In reverse, the adjoint of division by ``a`` gives ``u=\bar x_1/a``.
+Send ``u`` through ``\dot b-x_1\dot a`` using the adjoints of subtraction
+and multiplication by the fixed ``x_1``.
+```math
+\bar a=-u x_1=-\bar x_1 b/a^2,\qquad \bar b=u=\bar x_1/a.
+```
 """
 
 # ╔═╡ b16f6225-1949-4b6d-a4b0-c5c230eb4c7f
@@ -1220,6 +1317,10 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─ea41e038-21d8-4321-bc17-25eab0a8cbb2
 # ╟─10ca4307-929a-4e5f-942b-5d6c0e28e2be
 # ╟─6f4e1705-22f2-4be6-9f93-cbaabf809e84
+# ╟─fd54bb9d-50bd-4141-957e-d89dfae1ae80
+# ╟─457eeae4-fcee-47e1-88e8-3fc026a8703b
+# ╟─5ff19f4a-c65a-4e28-b1c1-60d8d10039c4
+# ╟─84c60a55-0ead-4625-a08f-3091a07f04bb
 # ╟─9d883700-0959-4ccd-be50-9ee316a6077e
 # ╟─b16f6225-1949-4b6d-a4b0-c5c230eb4c7f
 # ╠═f1ba3d3c-d0a5-4290-ab73-9ce34bd5e5f6
