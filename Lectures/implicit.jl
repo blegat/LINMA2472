@@ -220,7 +220,7 @@ solver can therefore work on ``Hp=-g``, where ``g=\nabla f(x)``, without forming
   with ``s^\top y>0`` preserves positive definiteness and gives a descent
   direction for ``g\ne 0``. A Wolfe line search along a descent direction
   guarantees ``s^\top y>0``.
-  [Liu and Nocedal](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited-memory.pdf)
+  [Liu and Nocedal](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited-memory.pdf) (see [`JSOSolvers.lbfgs`](https://jso.dev/JSOSolvers.jl/stable/solvers/#JSOSolvers.lbfgs))
 * **MINRES** minimizes ``\|Hp+g\|_2`` over a Krylov subspace when started at zero.
   For indefinite ``H``, even an exact Newton step can point uphill.
   [Saad and Schultz](https://doi.org/10.1137/0907058) (see [`Krylov.minres`](https://jso.dev/Krylov.jl/stable/solvers/sid/))
