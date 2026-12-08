@@ -221,19 +221,19 @@ solver can therefore work on ``Hp=-g``, where ``g=\nabla f(x)``, without forming
   direction for ``g\ne 0``. A Wolfe line search along a descent direction
   guarantees ``s^\top y>0``.
   [Liu and Nocedal](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited-memory.pdf)
-* **GMRES** minimizes ``\|Hp+g\|_2`` over a Krylov subspace when started at zero.
+* **MINRES** minimizes ``\|Hp+g\|_2`` over a Krylov subspace when started at zero.
   For indefinite ``H``, even an exact Newton step can point uphill.
-  [Saad and Schultz](https://doi.org/10.1137/0907058)
+  [Saad and Schultz](https://doi.org/10.1137/0907058) (see [`Krylov.minres`](https://jso.dev/Krylov.jl/stable/solvers/sid/))
 * **Trust-region Newton** minimizes ``g^\top p+\tfrac12 p^\top Hp`` subject to
   ``\|p\|_2\le\Delta``. Along a negative-curvature direction, the unconstrained
   quadratic tends to ``-\infty``. Two matrix-free solvers use HVPs.
 
   * **Steihaug–Toint truncated CG** takes a step to the boundary and stops
     when it detects nonpositive curvature or the next CG step would leave
-    the ball. [Steihaug (1983)](https://doi.org/10.1137/0720042)
+    the ball. [Steihaug (1983)](https://doi.org/10.1137/0720042) (see `radius` and `linesearch` arguments of [`Krylov.cg`](https://jso.dev/Krylov.jl/stable/solvers/spd/#Krylov.cg))
   * **GLTR** uses Lanczos to minimize the model within the trust-region ball
     in a growing Krylov subspace. It can keep improving the step after
-    reaching the boundary. [Gould et al. (1999)](https://doi.org/10.1137/S1052623497322735)
+    reaching the boundary. [Gould et al. (1999)](https://doi.org/10.1137/S1052623497322735) (available in [`GALAHAD.jl`](https://github.com/ralna/GALAHAD))
 """
 
 # ╔═╡ 52d90a6c-9a9e-4aeb-8305-e843330f2a74
