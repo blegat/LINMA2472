@@ -1,0 +1,27 @@
+group,name,commit,status,explanation,phase1_wins,phase1_losses,phase1_ranking,final_ranking
+14,Jensen Huang,b2fa324,allowed,"",29,1,1,1
+4,Megatron,603cd0c,allowed,"",28,2,2,2
+2,"",4f2e999,allowed,"",27,3,3,3
+7,Minibranch,7c45377,allowed,"",22,8,4,4
+25,Zeta,6fe61a2,allowed,"",18,12,6,5
+12,Les Gradients,c682799,allowed,"",19,11,5,6
+11,AttentionIsAllYouFlip,a5c25dd,allowed,"",13,17,8,7
+13,MariAida,ccc73b4,allowed,"",11,19,10,8
+5,"",a2b54b3,allowed,"",14,16,7,9
+1,"",67a9ed5,allowed,"",12,17,9,10
+22,Noro,50c0cbd,allowed,"",9,20,12,11
+21,group21,0aa55f8,allowed,"",10,20,11,12
+8,"",e19dcd2,allowed,"",8,22,14,13
+23,Blockheads,d833393,allowed,"",9,21,13,14
+18,Erika,a1a3505,allowed,"",8,22,15,15
+9,JAGZ,ff1ba4f,allowed,"",2,28,16,16
+3,"",32cf715,failed,"load_player() failed: Pkg.Types.PkgError(""`GLMakie` is a direct dependency, but does not appear in the manifest. If you intend `GLMakie` to be a direct dependency, run `Pkg.resolve()` to populate the manifest. Otherwise, remove `GLMakie` with `Pkg.rm(\""GLMakie\"")`. Finally, run `Pkg.instantiate()` again."")",,,,
+6,"",448a676,positional_ai,"",,,,
+10,"",e84c1ac,positional_ai,"",,,,
+15,"",38b5f1b,positional_ai,"",,,,
+16,Bobby Flipper,17e5a11,positional_ai,"",,,,
+17,"",38b5f1b,positional_ai,"",,,,
+19,The Backpropagators,b8c30d1,positional_ai,"",,,,
+20,"",309b2b0,positional_ai,"",,,,
+24,"",38b5f1b,positional_ai,"",,,,
+26,"",f927e9c,positional_ai,"",,,,
