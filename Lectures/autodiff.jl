@@ -676,7 +676,7 @@ end
 # ╔═╡ 53b21ec0-28e9-46cd-a92e-8afc189c3a11
 function forward_diff(W, X, y, j, k)
 	W1, W2 = W
-    T_1 = onehot(j, axes(W1, 1)) * onehot(k, axes(W1, 2))'
+    T_1 = onehot(j, axes(W1, 1)) * collect(onehot(k, axes(W1, 2)))'
     g_1, g_2 = forward_pass(W, X, y)
     only((W2 * (g_1 .* (T_1 * X))) * g_2') # only: 1x1 matrix -> scalar
 end
