@@ -1,0 +1,27 @@
+group,name,commit,status,explanation,phase1_wins,phase1_losses,phase1_ranking,final_ranking
+14,Jensen Huang,52ba6ee,allowed,"",33,3,2,1
+4,Megatron,6ff0fda,allowed,"",34,2,1,2
+2,"",4f2e999,allowed,"",33,3,3,3
+7,Minibranch,aed3dd6,allowed,"",28,8,4,4
+25,Zeta,1c72b7f,allowed,"",23,13,6,5
+12,Les Gradients,c682799,allowed,"",24,12,5,6
+11,AttentionIsAllYouFlip,a5c25dd,allowed,"",18,18,9,7
+5,"",bfe2aae,allowed,"",19,17,7,8
+16,Bobby Flipper,34708a2,allowed,"",19,17,8,9
+13,MariAida,747904c,allowed,"",13,23,12,10
+1,"",67a9ed5,allowed,"",16,19,10,11
+15,group-15,7970fea,allowed,"",13,22,11,12
+20,"",ff98ea5,allowed,"",13,23,13,13
+23,Blockheads,d833393,allowed,"",12,24,14,14
+21,group21,306c92d,allowed,"",11,24,15,15
+18,Erika,e293d16,allowed,"",11,25,16,16
+22,Noro,32c94d8,allowed,"",10,24,17,17
+8,FlipwoodMac,7113735,allowed,"",6,29,18,18
+10,"",0f13f13,allowed,"",3,33,19,19
+3,"",32cf715,failed,"load_player() failed: Pkg.Types.PkgError(""`GLMakie` is a direct dependency, but does not appear in the manifest. If you intend `GLMakie` to be a direct dependency, run `Pkg.resolve()` to populate the manifest. Otherwise, remove `GLMakie` with `Pkg.rm(\""GLMakie\"")`. Finally, run `Pkg.instantiate()` again."")",,,,
+6,"",dd98339,positional_ai,"",,,,
+9,JAGZ,0becb94,failed,"load_player() failed: Pkg.Types.PkgError(""`GLMakie` is a direct dependency, but does not appear in the manifest. If you intend `GLMakie` to be a direct dependency, run `Pkg.resolve()` to populate the manifest. Otherwise, remove `GLMakie` with `Pkg.rm(\""GLMakie\"")`. Finally, run `Pkg.instantiate()` again."")",,,,
+17,"",3cfaef2,positional_ai,"",,,,
+19,The Backpropagators,b8c30d1,positional_ai,"",,,,
+24,"",38b5f1b,positional_ai,"",,,,
+26,"",f927e9c,positional_ai,"",,,,
